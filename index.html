@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <!-- phones: full screen when added to the home screen, dark status bar -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#050506" />
+  <meta name="apple-mobile-web-app-title" content="Megleni Prag" />
+  <!-- home screen app: opens with no browser bars (iPhone: standalone; Android: fullscreen + landscape) -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+  <title>Megleni Prag</title>
+  <meta name="claude:search" content="Megleni Prag (Slovenian for fog gate) is a third-person 3D Souls-like boss rush in the browser with blocky voxel knights and monsters. Fight the Halberd Knight in a dark blue castle, the Mushroom Sage in a mystic forest, the Plague Physician in a ruined plague hospice with fog, fire and water, and the Pyre Inquisitor in a burning cathedral nave. Dodge-roll, drink red flasks, manage stamina and poise; keyboard, mouse or controller, English or Slovenian." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23070b14'/%3E%3Cpath d='M14 58V30a18 18 0 0 1 36 0v28' fill='none' stroke='%236f8fb5' stroke-width='5'/%3E%3Cpath d='M32 50c-7 0-10-6-8-12 2-5 6-7 6-13 5 4 11 10 10 17-1 5-4 8-8 8z' fill='%238fd6ff'/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./assets/index-qyoSio2_.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-hLymRhwt.css">
+</head>
+<body>
+  <div id="app"></div>
+  <!-- full screen help: browsers that can't go full screen from a page (iPhone Safari) or refused it -->
+  <div id="fs-help" class="overlay hidden">
+    <div class="fs-card">
+      <div class="title" data-i18n="fsHelpTitle"></div>
+      <ol id="fs-steps"></ol>
+      <button class="menu-btn" data-action="fsHelpClose" data-i18n="gotIt"></button>
+    </div>
+  </div>
+  <!-- touch screens held upright -->
+  <div id="rotate"><div class="phone"></div><div data-i18n="rotate">Turn your phone sideways to play</div></div>
+
+  <!-- Loading -->
+  <div id="loading" class="overlay solid">
+    <div class="title big" data-i18n="title">Megleni Prag</div>
+    <div class="subtitle" data-i18n="subtitle"></div>
+    <div class="bar"><div id="loading-fill"></div></div>
+    <div id="loading-text" data-i18n="loading">Loading...</div>
+    <button id="begin-btn" class="menu-btn hidden" data-i18n="pressAny">Click to begin</button>
+  </div>
+
+  <!-- Main menu (the castle renders behind it) -->
+  <div id="menu" class="screen hidden">
+    <div class="menu-col">
+      <div class="title big" data-i18n="title">Megleni Prag</div>
+      <div class="subtitle" data-i18n="subtitle"></div>
+      <div class="rule"></div>
+      <button class="menu-btn" data-action="start" data-i18n="start"></button>
+      <button class="menu-btn small" data-action="skipForest" data-i18n="skipForest"></button>
+      <button class="menu-btn small" data-action="skipLazar" data-i18n="skipLazar"></button>
+      <button class="menu-btn small" data-action="skipNave" data-i18n="skipNave"></button>
+      <button class="menu-btn small" data-action="skipLists" data-i18n="skipLists"></button>
+      <button class="menu-btn" data-action="controls" data-i18n="controls"></button>
+      <button class="menu-btn" data-action="settings" data-i18n="settings"></button>
+      <button class="menu-btn fs-btn" data-action="fullscreen" data-i18n="fullscreen"></button>
+    </div>
+    <div class="version-tag">v1.1 · playtest</div>
+  </div>
+
+  <!-- Pause menu -->
+  <div id="pause" class="screen dim hidden">
+    <div class="menu-col">
+      <div class="title" data-i18n="paused"></div>
+      <div class="rule"></div>
+      <button class="menu-btn" data-action="resume" data-i18n="resume"></button>
+      <button class="menu-btn" data-action="controls" data-i18n="controls"></button>
+      <button class="menu-btn" data-action="settings" data-i18n="settings"></button>
+      <button class="menu-btn" data-action="retry" data-i18n="restartFight"></button>
+      <button class="menu-btn fs-btn" data-action="fullscreen" data-i18n="fullscreen"></button>
+      <button class="menu-btn small" data-action="skipBoss" data-i18n="skipBoss"></button>
+      <button class="menu-btn small" data-action="skipForest" data-i18n="skipForest"></button>
+      <button class="menu-btn small" data-action="skipLazar" data-i18n="skipLazar"></button>
+      <button class="menu-btn small" data-action="skipNave" data-i18n="skipNave"></button>
+      <button class="menu-btn small" data-action="skipLists" data-i18n="skipLists"></button>
+      <button class="menu-btn small" data-action="debugKeys" id="debug-keys-btn"></button>
+      <button class="menu-btn" data-action="quit" data-i18n="quit"></button>
+    </div>
+  </div>
+
+  <!-- Difficulty: chosen right before the class -->
+  <div id="difficulty" class="screen hidden">
+    <div class="menu-col diff-col">
+      <div class="title" data-i18n="chooseDifficulty"></div>
+      <div class="rule"></div>
+      <button class="menu-btn diff-btn" data-action="difficulty" data-diff="hard"><span data-i18n="diff_hard"></span><small data-i18n="diffTag_hard"></small></button>
+      <button class="menu-btn diff-btn hardcore" data-action="difficulty" data-diff="hardcore"><span data-i18n="diff_hardcore"></span><small data-i18n="diffTag_hardcore"></small></button>
+      <p id="diff-desc" class="diff-desc"></p>
+      <button class="menu-btn" data-action="back" data-i18n="back"></button>
+    </div>
+  </div>
+
+  <!-- Class select: list on the left, the chosen class stands on the right in 3D -->
+  <div id="classes" class="screen hidden">
+    <div class="class-panel">
+      <div class="title" data-i18n="chooseClass"></div>
+      <div class="rule"></div>
+      <div id="class-list" class="class-list"></div>
+      <div class="class-info">
+        <div id="class-name" class="class-name"></div>
+        <div id="class-weapon" class="class-weapon"></div>
+        <p id="class-desc" class="class-desc"></p>
+        <div id="class-stats" class="class-stats"></div>
+      </div>
+      <div class="class-actions">
+        <button class="menu-btn" data-action="back" data-i18n="back"></button>
+        <span id="class-diff" class="class-diff"></span>
+        <button class="menu-btn begin" data-action="begin" data-i18n="beginJourney"></button>
+      </div>
+      <div class="pad-hint" data-i18n="classPadHint"></div>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div id="settings" class="screen dim hidden">
+    <div class="panel">
+      <div class="title" data-i18n="settings"></div>
+      <div class="rule"></div>
+      <label class="row"><span data-i18n="master"></span><input type="range" min="0" max="100" data-set="master" /><output></output></label>
+      <label class="row"><span data-i18n="music"></span><input type="range" min="0" max="100" data-set="music" /><output></output></label>
+      <label class="row"><span data-i18n="effects"></span><input type="range" min="0" max="100" data-set="effects" /><output></output></label>
+      <label class="row"><span data-i18n="sensitivity"></span><input type="range" min="20" max="250" data-set="sensitivity" /><output></output></label>
+      <div class="row"><span data-i18n="language"></span>
+        <div class="seg"><button data-lang="en">English</button><button data-lang="sl">Slovenščina</button></div>
+      </div>
+      <div class="row"><span data-i18n="controller"></span><span id="pad-status" class="pad-status"></span></div>
+      <button class="menu-btn" data-action="back" data-i18n="back"></button>
+    </div>
+  </div>
+  <div id="pad-toast" class="pad-toast hidden"></div>
+
+  <!-- Controls tutorial -->
+  <div id="tutorial" class="screen dim hidden">
+    <div class="parchment">
+      <div class="ptitle" data-i18n="tutTitle"></div>
+      <div id="tut-grid"></div>
+      <button class="menu-btn dark" data-action="back" data-i18n="tutClose"></button>
+    </div>
+  </div>
+
+  <!-- In-game HUD -->
+  <div id="hud" class="hidden">
+    <div id="player-bars">
+      <div class="pbar hp"><div class="lag"></div><div class="fill"></div></div>
+      <div class="pbar st"><div class="fill"></div></div>
+      <div class="pbar mi hidden"><div class="fill"></div></div>
+      <div class="pbar bu hidden"><div class="fill"></div><i class="flame-icon"></i></div>
+      <div id="burning" class="hidden"></div>
+    </div>
+    <div id="flasks"><div class="flask-icon"></div><span class="count">5</span></div>
+    <div id="prompt" class="hidden"><b data-i18n="leftClick"></b> <span data-i18n="ripostePrompt"></span></div>
+    <div id="fog-prompt" class="hidden"><b>E</b> <span></span></div>
+    <div id="boss-bar" class="hidden">
+      <div class="boss-name"></div>
+      <div class="bbar"><div class="lag"></div><div class="fill"></div><div class="notches"></div><div class="bflash"></div></div>
+      <div class="dmg-num"></div>
+      <div class="boss-lances hidden"></div>
+    </div>
+    <div id="lock-marker" class="hidden"></div>
+    <div id="charge-ring" class="hidden"></div>
+    <div id="debug" class="hidden"></div>
+    <div id="subtitle"></div>
+  </div>
+
+  <!-- Big centre banner: death, victory -->
+  <div id="banner" class="hidden">
+    <div class="banner-text"></div>
+    <div class="banner-sub"></div>
+  </div>
+
+  <!-- Cutscenes: cinematic bars, the portal's white-blue flash, Souls-style area name -->
+  <div id="letterbox"><div class="lb top"></div><div class="lb bottom"></div></div>
+  <div id="flash"></div>
+  <div id="bloom-edge"></div>
+  <div id="afflicted"></div>
+  <div id="toll-pulse"></div>
+  <div id="area-title" class="hidden"><div class="area-name"></div></div>
+
+</body>
+</html>
