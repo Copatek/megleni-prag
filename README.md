@@ -1,6 +1,6 @@
 # Megleni Prag
 
-A Souls-style 3D boss rush that runs in the browser (Three.js). Five bosses, five classes, keyboard + mouse, controller or touch.
+A Souls-style 3D boss rush that runs in the browser (Three.js). Seven bosses, five classes, keyboard + mouse, controller or touch.
 
 **Play:** https://copatek.github.io/megleni-prag/
 
